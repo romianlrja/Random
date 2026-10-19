@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3ef">
+  <meta name="description" content="Our favorite moments, kept close forever.">
+  <title>A&E's — Our little forever</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f3ef;
+      --ink: #292522;
+      --muted: #82766f;
+      --rose: #b67972;
+      --line: rgba(41, 37, 34, .14);
+      --serif: "Iowan Old Style", "Baskerville", "Palatino Linotype", Georgia, serif;
+      --sans: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    body.locked { overflow: hidden; }
+    button, input { font: inherit; }
+
+    .gate {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        linear-gradient(180deg, rgba(27, 23, 22, .16), rgba(27, 23, 22, .68)),
+        url("MLP05895.jpg") center 44% / cover,
+        #433833;
+      transition: opacity .65s ease, visibility .65s ease;
+    }
+    .gate.is-open { opacity: 0; visibility: hidden; pointer-events: none; }
+    .gate-card {
+      width: min(100%, 410px);
+      padding: 48px 42px 42px;
+      color: #fffaf5;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, .35);
+      background: rgba(35, 30, 28, .34);
+      backdrop-filter: blur(13px);
+      -webkit-backdrop-filter: blur(13px);
+      box-shadow: 0 22px 80px rgba(0, 0, 0, .18);
+    }
+    .gate-mark {
+      width: 74px;
+      height: 74px;
+      margin: 0 auto 25px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, .66);
+      border-radius: 50%;
+      font: italic 25px var(--serif);
+      letter-spacing: -.08em;
+    }
+    .eyebrow {
+      margin: 0 0 13px;
+      font-size: 10px;
+      letter-spacing: .23em;
+      text-transform: uppercase;
+    }
+    .gate h1 {
+      margin: 0 0 10px;
+      font: 400 clamp(35px, 8vw, 47px)/1.08 var(--serif);
+      letter-spacing: -.035em;
+    }
+    .gate-copy {
+      margin: 0 auto 27px;
+      color: rgba(255, 250, 245, .78);
+      font: 16px/1.6 var(--serif);
+    }
+    .password-form { display: flex; gap: 8px; }
+    .password-input {
+      min-width: 0;
+      flex: 1;
+      padding: 13px 14px;
+      color: white;
+      border: 1px solid rgba(255, 255, 255, .48);
+      border-radius: 0;
+      outline: none;
+      background: rgba(255, 255, 255, .08);
+    }
+    .password-input::placeholder { color: rgba(255, 255, 255, .7); }
+    .password-input:focus { border-color: white; }
+    .unlock-button {
+      padding: 0 17px;
+      border: 1px solid var(--paper);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+    .unlock-button:hover { background: transparent; color: white; }
+    .gate-error {
+      min-height: 20px;
+      margin: 11px 0 0;
+      color: #ffd7cf;
+      font-size: 12px;
+    }
+    .gate-foot {
+      margin: 18px 0 0;
+      color: rgba(255, 250, 245, .64);
+      font-size: 10px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .site { opacity: 0; transition: opacity .7s ease; }
+    .site.is-visible { opacity: 1; }
+    .topbar {
+      height: 76px;
+      padding: 0 clamp(22px, 6vw, 88px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand img { width: 35px; height: 35px; object-fit: contain; }
+    .brand span { font: italic 20px var(--serif); }
+    .top-note {
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+    .hero {
+      min-height: 390px;
+      padding: 83px 24px 69px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .hero .eyebrow { color: var(--rose); }
+    .hero h2 {
+      max-width: 760px;
+      margin: 0;
+      font: 400 clamp(49px, 9vw, 100px)/.99 var(--serif);
+      letter-spacing: -.055em;
+    }
+    .hero h2 em { color: var(--rose); font-weight: 400; }
+    .hero-copy {
+      max-width: 420px;
+      margin: 21px 0 0;
+      color: var(--muted);
+      font: 17px/1.65 var(--serif);
+    }
+    .hero-date {
+      margin-top: 30px;
+      font-size: 10px;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+    .hero-date span { padding: 0 9px; color: var(--rose); }
+    .gallery-wrap { padding: 0 clamp(18px, 5vw, 72px) 78px; }
+    .gallery-heading {
+      margin: 0 0 22px;
+      padding: 16px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .gallery-heading h3 { margin: 0; font: 400 21px var(--serif); }
+    .photo-count {
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .photo-grid { columns: 4 230px; column-gap: 15px; }
+    .load-more-wrap { padding-top: 10px; text-align: center; }
+    .load-more {
+      padding: 12px 20px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      transition: background .2s, color .2s;
+    }
+    .load-more:hover { background: var(--ink); color: var(--paper); }
+    .photo-card {
+      display: block;
+      width: 100%;
+      margin: 0 0 15px;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      background: #e8dfd8;
+      cursor: zoom-in;
+      break-inside: avoid;
+    }
+    .photo-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 170px;
+      object-fit: cover;
+      transition: transform .55s cubic-bezier(.2, .7, .2, 1);
+    }
+    .photo-card:hover img { transform: scale(1.035); }
+    .closing {
+      padding: 59px 20px 67px;
+      text-align: center;
+      background: #eee6e0;
+    }
+    .closing p:first-child {
+      margin: 0 0 10px;
+      color: var(--rose);
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    .closing h3 { margin: 0; font: 400 38px var(--serif); }
+    .closing-illustration {
+      display: block;
+      width: min(150px, 38vw);
+      max-height: 190px;
+      margin: 22px auto 0;
+      object-fit: contain;
+    }
+    .closing .tiny-heart { margin-top: 15px; color: var(--rose); }
+    .footer {
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .1em;
+    }
+
+    .lightbox {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      padding: 55px 66px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(24, 21, 20, .96);
+    }
+    .lightbox.is-open { display: flex; }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      box-shadow: 0 10px 60px rgba(0, 0, 0, .3);
+    }
+    .lightbox-button {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      color: white;
+      border: 1px solid rgba(255, 255, 255, .32);
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      font-size: 22px;
+      transition: background .2s;
+    }
+    .lightbox-button:hover { background: rgba(255, 255, 255, .14); }
+    .lightbox-close { top: 22px; right: 25px; font-size: 26px; }
+    .lightbox-prev { left: 22px; }
+    .lightbox-next { right: 22px; }
+    .lightbox-caption {
+      position: absolute;
+      bottom: 22px;
+      left: 0;
+      width: 100%;
+      color: rgba(255, 255, 255, .74);
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    @media (max-width: 640px) {
+      .gate-card { padding: 39px 25px 31px; }
+      .topbar { height: 64px; }
+      .top-note { max-width: 130px; text-align: right; line-height: 1.5; }
+      .hero { min-height: 350px; padding: 73px 24px 59px; }
+      .hero h2 { font-size: clamp(53px, 15vw, 76px); }
+      .photo-grid { columns: 2 145px; column-gap: 9px; }
+      .photo-card { margin-bottom: 9px; }
+      .photo-card img { min-height: 120px; }
+      .gallery-wrap { padding-right: 12px; padding-left: 12px; }
+      .lightbox { padding: 55px 42px; }
+      .lightbox-prev { left: 7px; }
+      .lightbox-next { right: 7px; }
+      .footer { gap: 12px; font-size: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="locked">
+  <section class="gate" id="gate" aria-label="Masukkan password untuk melihat galeri">
+    <div class="gate-card">
+      <div class="gate-mark" aria-label="A and E">A&amp;E</div>
+      <p class="eyebrow">A little something, just for you</p>
+      <h1>Our little<br>forever</h1>
+      <p class="gate-copy">Enter the secret word to step into our favorite memories.</p>
+      <form class="password-form" id="password-form">
+        <input class="password-input" id="password" type="password" placeholder="Our secret word" autocomplete="current-password" aria-label="Password" required>
+        <button class="unlock-button" type="submit">Enter&nbsp; ↗</button>
+      </form>
+      <p class="gate-error" id="gate-error" role="status" aria-live="polite"></p>
+      <p class="gate-foot">Made with love · A&E's</p>
+    </div>
+  </section>
+  <main class="site" id="site" aria-hidden="true">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="A&E's home">
+        <img src="AE'S.png" alt="" width="35" height="35">
+        <span>A&E's</span>
+      </a>
+      <div class="top-note">A collection of our favorite days</div>
+    </header>
+    <section class="hero">
+      <p class="eyebrow">The beginning of everything</p>
+      <h2>A day to keep,<br><em>forever.</em></h2>
+      <p class="hero-copy">The little glances, the happy tears, and all the love in between. Here's our day, just as we remember it.</p>
+      <div class="hero-date">Our story <span>✳</span> One beautiful day <span>✳</span> Always</div>
+    </section>
+    <section class="gallery-wrap" id="memories">
+      <div class="gallery-heading">
+        <h3>The memories</h3>
+        <span class="photo-count" id="photo-count"></span>
+      </div>
+      <div class="photo-grid" id="photo-grid" aria-label="Galeri foto prewedding"></div>
+      <div class="load-more-wrap">
+        <button class="load-more" id="load-more" type="button">Tampilkan foto berikutnya</button>
+      </div>
+    </section>
+    <section class="closing">
+      <p>And so our story begins</p>
+      <h3>To us, always.</h3>
+      <img class="closing-illustration" src="piccccc.png" alt="Ilustrasi pasangan pengantin" loading="lazy" decoding="async" width="900" height="1200">
+      <div class="tiny-heart" aria-hidden="true">♡</div>
+    </section>
+    <footer class="footer">
+      <span>A&E's · Our little forever</span>
+      <span>Kept close, remembered always</span>
+    </footer>
+  </main>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Foto galeri">
+    <button class="lightbox-button lightbox-close" id="lightbox-close" type="button" aria-label="Tutup">×</button>
+    <button class="lightbox-button lightbox-prev" id="lightbox-prev" type="button" aria-label="Foto sebelumnya">‹</button>
+    <img id="lightbox-image" alt="">
+    <button class="lightbox-button lightbox-next" id="lightbox-next" type="button" aria-label="Foto berikutnya">›</button>
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+  <script>
+    // Ganti dengan password yang ingin dibagikan kepada tamu.
+    const GALLERY_PASSWORD = "ElfinAgus2026";
+    const photoFiles = [
+      "MLP05895.jpg", "MLP05896.jpg", "MLP05904.jpg", "MLP05908.jpg", "MLP05911.jpg",
+      "MLP05913.jpg", "MLP05915.jpg", "MLP05919.jpg", "MLP05923.jpg", "MLP05926.jpg",
+      "MLP05931.jpg", "MLP05935.jpg", "MLP05938.jpg", "MLP05941.jpg", "MLP05944.jpg",
+      "MLP05947.jpg", "MLP05952.jpg", "MLP05956.jpg", "MLP05958.jpg", "MLP05961.jpg",
+      "MLP05968.jpg", "MLP05977.jpg", "MLP05981.jpg", "MLP05984.jpg", "MLP05990.jpg",
+      "MLP05993.jpg", "MLP05995.jpg", "MLP06002.jpg", "MLP06008.jpg", "MLP06012.jpg",
+      "MLP06023.jpg", "MLP06026.jpg", "MLP06031.jpg", "MLP06036.jpg", "MLP06037.jpg",
+      "MLP06043.jpg", "MLP06049.jpg", "MLP06055.jpg", "MLP06057.jpg", "MLP06066.jpg",
+      "MLP06068.jpg", "MLP06072.jpg", "MLP06075.jpg", "MLP06081.jpg", "MLP06086.jpg",
+      "MLP06088.jpg", "MLP06092.jpg", "MLP06093.jpg", "MLP06096.jpg", "MLP06100.jpg",
+      "MLP06105.jpg", "MLP06108.jpg", "MLP06113.jpg", "MLP06115.jpg", "MLP06116.jpg",
+      "MLP06118.jpg", "MLP06119.jpg", "MLP06123.jpg", "MLP06128.jpg", "MLP06131.jpg",
+      "MLP06134.jpg", "MLP06137.jpg", "MLP06141.jpg", "MLP06146.jpg", "MLP06149.jpg",
+      "MLP06155.jpg", "MLP06170.jpg", "MLP06174.jpg", "MLP06177.jpg", "MLP06183.jpg",
+      "MLP06186.jpg", "MLP06192.jpg", "MLP06194.jpg", "MLP06197.jpg", "MLP06200.jpg",
+      "MLP06204.jpg", "MLP06210.jpg", "MLP06212.jpg", "MLP06216.jpg", "MLP06218.jpg",
+      "MLP06219.jpg", "MLP06229.jpg", "MLP06235.jpg", "MLP06238.jpg", "MLP06244.jpg",
+      "MLP06247.jpg", "MLP06250.jpg", "MLP06256.jpg", "MLP06260.jpg", "MLP06261.jpg",
+      "MLP06267.jpg", "MLP06271.jpg", "MLP06273.jpg", "MLP06275.jpg", "MLP06279.jpg",
+      "MLP06280.jpg", "MLP06285.jpg", "MLP06289.jpg", "MLP06292.jpg", "MLP06295.jpg",
+      "MLP06296.jpg", "MLP06298.jpg", "MLP06304.jpg", "MLP06307.jpg", "MLP06310.jpg",
+      "MLP06313.jpg", "MLP06319.jpg", "MLP06325.jpg", "MLP06334.jpg", "MLP06337.jpg",
+      "MLP06340.jpg", "MLP06343.jpg", "MLP06350.jpg", "MLP06352.jpg", "MLP06355.jpg",
+      "MLP06358.jpg", "MLP06360.jpg", "MLP06365.jpg"
+    ];
+
+    const gate = document.getElementById("gate");
+    const site = document.getElementById("site");
+    const form = document.getElementById("password-form");
+    const passwordInput = document.getElementById("password");
+    const errorMessage = document.getElementById("gate-error");
+    const grid = document.getElementById("photo-grid");
+    const loadMoreButton = document.getElementById("load-more");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImage = document.getElementById("lightbox-image");
+    const lightboxCaption = document.getElementById("lightbox-caption");
+    let activePhoto = 0;
+
+    function unlockGallery() {
+      gate.classList.add("is-open");
+      site.classList.add("is-visible");
+      site.removeAttribute("aria-hidden");
+      document.body.classList.remove("locked");
+      window.setTimeout(() => document.getElementById("memories").scrollIntoView({ behavior: "smooth" }), 500);
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (passwordInput.value === GALLERY_PASSWORD) {
+        errorMessage.textContent = "";
+        unlockGallery();
+        return;
+      }
+      errorMessage.textContent = "Password belum tepat. Coba lagi, ya.";
+      passwordInput.value = "";
+      passwordInput.focus();
+    });
+
+    const batchSize = 8;
+    let loadedCount = 0;
+    function loadNextBatch() {
+      const fragment = document.createDocumentFragment();
+      const end = Math.min(loadedCount + batchSize, photoFiles.length);
+      for (let index = loadedCount; index < end; index += 1) {
+        const button = document.createElement("button");
+        button.className = "photo-card";
+        button.type = "button";
+        button.setAttribute("aria-label", `Buka foto ${index + 1} dari ${photoFiles.length}`);
+        const image = document.createElement("img");
+        image.src = photoFiles[index];
+        image.alt = `Momen ${String(index + 1).padStart(2, "0")}`;
+        image.loading = index < 2 ? "eager" : "lazy";
+        image.decoding = "async";
+        button.append(image);
+        button.addEventListener("click", () => showPhoto(index));
+        fragment.append(button);
+      }
+      grid.append(fragment);
+      loadedCount = end;
+      document.getElementById("photo-count").textContent = `${loadedCount} / ${photoFiles.length} photographs`;
+      loadMoreButton.hidden = loadedCount === photoFiles.length;
+    }
+    loadMoreButton.addEventListener("click", loadNextBatch);
+    loadNextBatch();
+
+    function showPhoto(index) {
+      activePhoto = (index + photoFiles.length) % photoFiles.length;
+      lightboxImage.src = photoFiles[activePhoto];
+      lightboxImage.alt = `Momen ${String(activePhoto + 1).padStart(2, "0")}`;
+      lightboxCaption.textContent = `Momen ${String(activePhoto + 1).padStart(2, "0")} · ${String(photoFiles.length).padStart(2, "0")}`;
+      lightbox.classList.add("is-open");
+      document.body.classList.add("locked");
+      document.getElementById("lightbox-close").focus();
+    }
+    function closeLightbox() {
+      lightbox.classList.remove("is-open");
+      document.body.classList.remove("locked");
+      lightboxImage.removeAttribute("src");
+    }
+    document.getElementById("lightbox-close").addEventListener("click", closeLightbox);
+    document.getElementById("lightbox-prev").addEventListener("click", () => showPhoto(activePhoto - 1));
+    document.getElementById("lightbox-next").addEventListener("click", () => showPhoto(activePhoto + 1));
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox) closeLightbox();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (!lightbox.classList.contains("is-open")) return;
+      if (event.key === "Escape") closeLightbox();
+      if (event.key === "ArrowLeft") showPhoto(activePhoto - 1);
+      if (event.key === "ArrowRight") showPhoto(activePhoto + 1);
+    });
+  </script>
+</body>
+</html>
